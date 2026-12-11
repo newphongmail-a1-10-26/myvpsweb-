@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bot Panel</title>
+<style>
+:root{--bg:#f4f5f9;--card:#fff;--ink:#14161f;--mut:#6b7185;--line:#e3e6ee;--soft:#f0f1f7;--acc:#4f46e5;--acc2:#7c3aed;--ok:#16a34a;--okbg:#e8f8ee;--warn:#d97706;--warnbg:#fff4e0;--off:#8b92a5;--offbg:#eef0f5;--err:#dc2626;--errbg:#fef2f2;--code:#0d1017;--sh:0 1px 2px rgba(20,22,40,.04),0 4px 16px rgba(20,22,40,.05)}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1017;--card:#171a24;--ink:#eceef5;--mut:#9aa0b4;--line:#272b3a;--soft:#1e2230;--acc:#6d66f5;--acc2:#9d6bff;--ok:#34d27b;--okbg:#12281c;--warn:#fbb040;--warnbg:#2b2112;--off:#7d849a;--offbg:#222636;--err:#ff7b7b;--errbg:#2a1717;--sh:none}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+header{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.hw{max-width:1000px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:12px}
+.logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;color:#fff}
+.logo svg{width:19px;height:19px}
+.brand{font-weight:700;font-size:17px;letter-spacing:-.01em;flex:1}
+main{max-width:1000px;margin:0 auto;padding:22px 20px 60px}
+h2{font-size:18px;margin:0;letter-spacing:-.01em}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:26px}
+@media(max-width:520px){.url .k{display:none}.hw,main{padding-left:14px;padding-right:14px}.dh,.db,.df{padding-left:16px;padding-right:16px}.tabs{margin:0 16px}}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--sh)}
+.stat .l{font-size:12px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.stat .v{font-size:22px;font-weight:700;margin-top:2px;letter-spacing:-.02em}
+.stat .v small{font-size:13px;color:var(--mut);font-weight:500}
+.meter{height:6px;background:var(--soft);border-radius:6px;margin-top:8px;overflow:hidden}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:6px;transition:width .4s}
+.meter i.hot{background:linear-gradient(90deg,#f59e0b,#ef4444)}
+.sec{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.sec .sp{flex:1}
+button{font:inherit;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;transition:background .15s,border-color .15s,filter .15s}
+button:hover{background:var(--soft)}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible,.tab:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.p{background:linear-gradient(135deg,var(--acc),var(--acc2));border-color:transparent;color:#fff}
+button.p:hover{filter:brightness(1.08)}
+button.ok{background:var(--ok);border-color:transparent;color:#fff}button.ok:hover{filter:brightness(1.08);background:var(--ok)}
+button.d{color:var(--err)}button.d:hover{background:var(--errbg)}
+button.ic{padding:8px;aspect-ratio:1}
+button.sm{padding:5px 10px;font-size:12.5px;border-radius:8px}
+.bots{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.bot{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--sh)}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.av{width:42px;height:42px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-weight:700;color:var(--acc);font-size:17px;flex:none}
+.nm{flex:1;min-width:140px}
+.nm b{font-size:16px;display:block;line-height:1.25}
+.nm span{color:var(--mut);font-size:13px}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--offbg);color:var(--off)}
+.badge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.badge.on{background:var(--okbg);color:var(--ok)}
+.badge.on::before{animation:pulse 1.8s infinite}
+.badge.wait{background:var(--warnbg);color:var(--warn)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ok) 55%,transparent)}70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@media(prefers-reduced-motion:reduce){.badge.on::before{animation:none}.meter i{transition:none}}
+.urls{margin-top:14px;display:grid;gap:8px}
+.url{min-width:0;display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:10px;padding:6px 6px 6px 12px}
+.url .k{font-size:11.5px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;flex:none;width:70px}
+.url code{flex:1;font:12.5px ui-monospace,Menlo,Consolas,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.nourl{margin-top:14px;background:var(--warnbg);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:13px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.acts .sp{flex:1}
+.empty{text-align:center;padding:48px 20px;border:2px dashed var(--line);border-radius:16px;color:var(--mut)}
+.empty .ei{width:56px;height:56px;margin:0 auto 12px;border-radius:16px;background:var(--soft);display:grid;place-items:center;color:var(--acc)}
+.empty .ei svg{width:28px;height:28px}
+.empty b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
+.empty button{margin-top:16px}
+/* dialogs */
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);width:min(680px,94vw);max-height:92vh;padding:0;box-shadow:0 24px 70px rgba(0,0,0,.28)}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:rgba(10,12,20,.55);backdrop-filter:blur(2px)}
+.dh{display:flex;align-items:flex-start;gap:12px;padding:18px 22px 12px}
+.dh .t{flex:1}.dh h3{margin:0;font-size:18px;letter-spacing:-.01em}.dh p{margin:2px 0 0;color:var(--mut);font-size:13.5px}
+.db{padding:4px 22px 8px;overflow:auto;flex:1}
+.df{display:flex;gap:8px;justify-content:flex-end;padding:14px 22px 18px;border-top:1px solid var(--line);flex-wrap:wrap}
+label.f{display:block;font-size:13px;font-weight:600;margin:14px 0 5px}
+.help{font-size:12.5px;color:var(--mut);margin:4px 0 0;font-weight:400}
+input[type=text],input:not([type]),input[type=password],textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:inherit;font:inherit}
+input:focus,textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}
+textarea{font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;min-height:120px;resize:vertical;white-space:pre;tab-size:4}
+.drop{display:flex;align-items:center;gap:10px;border:1.5px dashed var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;color:var(--mut);font-size:14px;transition:border-color .15s,background .15s}
+.drop:hover,.drop.has{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 6%,transparent)}
+.drop.has{color:var(--ink)}
+.drop input{display:none}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:0 22px;overflow-x:auto}
+.tab{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;padding:10px 12px;color:var(--mut);margin-bottom:-1px}
+.tab:hover{background:none;color:var(--ink)}
+.tab.on{color:var(--acc);border-bottom-color:var(--acc)}
+.pane{display:none}.pane.on{display:block}
+details{margin-top:16px;border:1px solid var(--line);border-radius:12px;padding:0 14px}
+summary{cursor:pointer;padding:12px 0;font-weight:600;font-size:14px}
+details[open] summary{border-bottom:1px solid var(--line);margin-bottom:4px}
+details .in{padding-bottom:14px}
+pre{background:var(--code);color:#d3e4d8;padding:14px;border-radius:12px;height:min(52vh,420px);overflow:auto;font:12.5px/1.55 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word;margin:6px 0 10px}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:8px 12px;font-size:14px;margin:8px 0}
+.kv div:nth-child(odd){color:var(--mut)}.kv code{font:13px ui-monospace,Menlo,Consolas,monospace;word-break:break-all}
+.note{border-radius:10px;padding:10px 12px;font-size:13.5px;margin:10px 0}
+.note.ok{background:var(--okbg);color:var(--ok)}.note.bad{background:var(--errbg);color:var(--err)}.note.warn{background:var(--warnbg);color:var(--warn)}
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-size:14px;font-weight:500;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:90vw}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+<symbol id="i-rot" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></symbol>
+<symbol id="i-log" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></symbol>
+<symbol id="i-cog" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m3 0-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></symbol>
+<symbol id="i-bot" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9 14h.01M15 14h.01M2 14h2M20 14h2"/></symbol>
+<symbol id="i-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+</defs></svg>
+
+<header><div class="hw">
+  <div class="logo"><svg class="i" style="width:19px;height:19px"><use href="#i-bot"/></svg></div>
+  <span class="brand">Bot Panel</span>
+  <button class="sm" onclick="location='/logout'"><svg class="i"><use href="#i-out"/></svg>Sign out</button>
+</div></header>
+
+<main>
+  <div class="stats" id="stats">
+    <div class="stat"><div class="l">Bots running</div><div class="v" id="sBots">–</div></div>
+    <div class="stat"><div class="l">CPU load</div><div class="v" id="sCpu">–</div></div>
+    <div class="stat"><div class="l">Memory</div><div class="v" id="sMem">–</div><div class="meter"><i id="mMem" style="width:0"></i></div></div>
+    <div class="stat"><div class="l">Disk</div><div class="v" id="sDisk">–</div><div class="meter"><i id="mDisk" style="width:0"></i></div></div>
+  </div>
+
+  <div class="sec">
+    <h2>Your bots</h2><span class="sp"></span>
+    <button onclick="openPip()"><svg class="i"><use href="#i-box"/></svg>Install packages</button>
+    <button class="p" onclick="openNew()"><svg class="i"><use href="#i-plus"/></svg>New bot</button>
+  </div>
+  <div class="bots" id="list"></div>
+</main>
+
+<!-- NEW BOT -->
+<dialog id="newDlg">
+  <div class="dh"><div class="t"><h3>Create a new bot</h3><p>Add your token and code — the panel does the rest.</p></div>
+    <button class="ic sm" onclick="newDlg.close()" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="db">
+    <label class="f" for="nName">Bot name</label>
+    <input id="nName" placeholder="e.g. Shop Bot" autocomplete="off">
+    <label class="f" for="nToken">Bot token</label>
+    <input id="nToken" placeholder="123456:ABC-DEF…" autocomplete="off" spellcheck="false">
+    <div class="help">Get it from @BotFather. Your code reads it as <code>os.environ["BOT_TOKEN"]</code>.</div>
+
+    <label class="f">Bot code (Python)</label>
+    <label class="drop" id="nFileDrop"><svg class="i"><use href="#i-up"/></svg><span class="fn">Click to upload a .py file</span>
+      <input id="nFile" type="file" accept=".py,text/x-python,text/plain"></label>
+    <div class="help" style="margin-top:8px">Or paste code below. Leave both empty to start from a simple example bot.</div>
+    <textarea id="nCode" spellcheck="false" placeholder="# paste your bot code here" style="min-height:110px;margin-top:6px"></textarea>
+
+    <details><summary>Advanced: packages &amp; environment variables</summary><div class="in">
+      <label class="f">requirements.txt</label>
+      <label class="drop" id="nReqDrop"><svg class="i"><use href="#i-up"/></svg><span class="fn">Upload requirements.txt (optional)</span>
+        <input id="nReq" type="file" accept=".txt,text/plain"></label>
+      <textarea id="nReqText" spellcheck="false" style="min-height:80px;margin-top:8px" placeholder="pyTelegramBotAPI&#10;pymysql&#10;openpyxl"></textarea>
+      <div class="help">Providing requirements gives this bot its own private Python environment.</div>
+      <label class="f">Environment variables</label>
+      <textarea id="nEnv" spellcheck="false" style="min-height:100px"></textarea>
+      <div class="help">One <code>KEY=VALUE</code> per line. Webhook URL variables (<code>RAILWAY_URL</code>) are added automatically — don't set <code>USE_POLLING</code>.</div>
+    </div></details>
+  </div>
+  <div class="df"><button onclick="newDlg.close()">Cancel</button><button class="p" id="nBtn" onclick="createBot()">Create &amp; start</button></div>
+</dialog>
+
+<!-- SETTINGS -->
+<dialog id="codeDlg">
+  <div class="dh"><div class="t"><h3 id="cTitle">Settings</h3><p id="cInfo"></p></div>
+    <button class="ic sm" onclick="codeDlg.close()" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="tabs" role="tablist" id="cTabs">
+    <button class="tab on" data-t="tCode" role="tab">Code</button>
+    <button class="tab" data-t="tEnv" role="tab">Environment</button>
+    <button class="tab" data-t="tReq" role="tab">Packages</button>
+    <button class="tab" data-t="tTok" role="tab">Token</button>
+  </div>
+  <div class="db">
+    <div class="pane on" id="tCode">
+      <label class="f">Replace with a new file</label>
+      <label class="drop" id="cFileDrop"><svg class="i"><use href="#i-up"/></svg><span class="fn">Upload a new .py file (replaces current code)</span>
+        <input id="cFile" type="file" accept=".py,text/x-python,text/plain"></label>
+      <div id="cCodeBox"><label class="f" for="cCode">Or edit the code</label><textarea id="cCode" spellcheck="false" style="min-height:300px"></textarea></div>
+    </div>
+    <div class="pane" id="tEnv">
+      <label class="f" for="cEnv">Environment variables</label>
+      <textarea id="cEnv" spellcheck="false" style="min-height:260px"></textarea>
+      <div class="help">One <code>KEY=VALUE</code> per line. These override the values the panel sets automatically.</div>
+    </div>
+    <div class="pane" id="tReq">
+      <label class="f">Upload requirements.txt</label>
+      <label class="drop" id="cReqDrop"><svg class="i"><use href="#i-up"/></svg><span class="fn">Upload requirements.txt (reinstalls packages)</span>
+        <input id="cReq" type="file" accept=".txt,text/plain"></label>
+      <label class="f" for="cReqText">Or edit requirements</label>
+      <textarea id="cReqText" spellcheck="false" style="min-height:200px"></textarea>
+    </div>
+    <div class="pane" id="tTok">
+      <label class="f" for="cToken">New bot token</label>
+      <input id="cToken" placeholder="Leave empty to keep the current token" autocomplete="off" spellcheck="false">
+    </div>
+  </div>
+  <div class="df"><button onclick="codeDlg.close()">Close</button><button onclick="saveCfg(false)">Save</button><button class="p" onclick="saveCfg(true)"><svg class="i"><use href="#i-rot"/></svg>Save &amp; restart</button></div>
+</dialog>
+
+<!-- LOGS -->
+<dialog id="logDlg">
+  <div class="dh"><div class="t"><h3 id="lTitle">Logs</h3><p>Live output — refreshes every 2 seconds.</p></div>
+    <button class="ic sm" onclick="logDlg.close()" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="db"><pre id="lPre"></pre></div>
+  <div class="df"><button onclick="copyText($('lPre').textContent)"><svg class="i"><use href="#i-copy"/></svg>Copy logs</button><button class="p" onclick="logDlg.close()">Close</button></div>
+</dialog>
+
+<!-- WEBHOOK -->
+<dialog id="whDlg">
+  <div class="dh"><div class="t"><h3>Webhook status</h3><p id="whSub"></p></div>
+    <button class="ic sm" onclick="whDlg.close()" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="db" id="whBody"></div>
+  <div class="df"><button class="p" onclick="whDlg.close()">Close</button></div>
+</dialog>
+
+<!-- PACKAGES -->
+<dialog id="pipDlg">
+  <div class="dh"><div class="t"><h3>Install Python packages</h3><p>Installs into the shared environment used by bots without their own requirements.</p></div>
+    <button class="ic sm" onclick="pipDlg.close()" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="db">
+    <label class="f" for="pPk">Package names (separated by spaces)</label>
+    <input id="pPk" value="pyTelegramBotAPI pymysql openpyxl pytz flask requests telethon">
+    <pre id="pOut" style="display:none;height:220px"></pre>
+  </div>
+  <div class="df"><button onclick="pipDlg.close()">Close</button><button class="p" id="pBtn" onclick="pip()">Install</button></div>
+</dialog>
+
+<!-- CONFIRM -->
+<dialog id="cfDlg" style="width:min(420px,94vw)">
+  <div class="dh"><div class="t"><h3 id="cfT">Delete bot?</h3><p id="cfP"></p></div></div>
+  <div class="df" style="border:0"><button onclick="cfDlg.close('no')">Cancel</button><button class="d" style="background:var(--err);color:#fff;border-color:transparent" onclick="cfDlg.close('yes')">Delete</button></div>
+</dialog>
+<div id="toast" role="status"></div>
+
+<script>
+const DEFAULT_ENV = "# One KEY=VALUE per line\nADMIN_ID=\nMYSQL_URL=\n";
+const $ = id => document.getElementById(id);
+let cur = null, logTimer = null, codeLoaded = false, loadedReq = '';
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),3000)}
+async function copyText(t){try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}toast('Copied to clipboard')}
+async function api(url, method='GET', body){
+  const r = await fetch(url,{method,headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+  if(r.status===401){location='/login';return}
+  const j = await r.json(); if(!r.ok) throw new Error(j.error||'Something went wrong'); return j;
+}
+async function apiForm(url, fd){
+  const r = await fetch(url,{method:'POST',body:fd});
+  if(r.status===401){location='/login';return}
+  const j = await r.json(); if(!r.ok) throw new Error(j.error||'Something went wrong'); return j;
+}
+const ic = n => `<svg class="i"><use href="#i-${n}"/></svg>`;
+
+/* file drop labels */
+document.querySelectorAll('.drop input').forEach(inp=>inp.addEventListener('change',()=>{
+  const d=inp.closest('.drop'),f=inp.files[0],s=d.querySelector('.fn');
+  if(!s.dataset.d)s.dataset.d=s.textContent;
+  s.textContent=f?f.name:s.dataset.d;d.classList.toggle('has',!!f)}));
+function resetDrop(id){const i=$(id);i.value='';i.dispatchEvent(new Event('change'))}
+
+/* tabs */
+document.querySelectorAll('#cTabs .tab').forEach(t=>t.addEventListener('click',()=>{
+  document.querySelectorAll('#cTabs .tab').forEach(x=>x.classList.toggle('on',x===t));
+  document.querySelectorAll('#codeDlg .pane').forEach(p=>p.classList.toggle('on',p.id===t.dataset.t))}));
+
+/* dashboard */
+async function load(){
+  try{
+    const bots = await api('/api/bots');
+    const run = bots.filter(b=>b.running).length;
+    $('sBots').innerHTML = `${run}<small> / ${bots.length}</small>`;
+    $('list').innerHTML = bots.length ? bots.map(b=>{
+      const st = b.installing?['wait','Installing']:b.running?['on','Running']:['','Stopped'];
+      const meta = [b.port?'Port '+b.port:'', b.rss?b.rss+' MB RAM':'', 'Token …'+b.token_hint.slice(-6)].filter(Boolean).join(' · ');
+      const urls = b.public_url ? `<div class="urls">
+          <div class="url"><span class="k">Webhook</span><code title="${esc(b.public_url)}">${esc(b.public_url)}</code><button class="sm" onclick="copyText('${esc(b.public_url)}')">${ic('copy')}Copy</button></div>
+          <div class="url"><span class="k">SMS</span><code title="${esc(b.public_url)}/sms">${esc(b.public_url)}/sms</code><button class="sm" onclick="copyText('${esc(b.public_url)}/sms')">${ic('copy')}Copy</button></div>
+        </div>` : `<div class="nourl"><b>No public link yet.</b> Add <code>PUBLIC_BASE_URL=https://your-domain</code> to the panel's .env file and restart the panel.</div>`;
+      return `<div class="bot"><div class="top">
+        <div class="av">${esc(b.name.trim().charAt(0).toUpperCase()||'B')}</div>
+        <div class="nm"><b>${esc(b.name)}</b><span>${esc(meta)}</span></div>
+        <span class="badge ${st[0]}">${st[1]}</span></div>
+        ${urls}
+        <div class="acts">
+          ${b.running?`<button onclick="act('${b.id}','stop')">${ic('stop')}Stop</button><button onclick="act('${b.id}','restart')">${ic('rot')}Restart</button>`
+                     :`<button class="ok" onclick="act('${b.id}','start')">${ic('play')}Start</button>`}
+          <button onclick="showLogs('${b.id}','${esc(b.name)}')">${ic('log')}Logs</button>
+          <button onclick="editCode('${b.id}','${esc(b.name)}')">${ic('cog')}Settings</button>
+          <button onclick="checkWh('${b.id}','${esc(b.name)}')">${ic('link')}Check webhook</button>
+          <span class="sp"></span>
+          <button class="d ic" aria-label="Delete ${esc(b.name)}" title="Delete" onclick="del('${b.id}','${esc(b.name)}')">${ic('trash')}</button>
+        </div></div>`}).join('')
+      : `<div class="empty"><div class="ei">${ic('bot')}</div><b>No bots yet</b>Create your first bot — paste your token and code, and it's live in seconds.
+         <br><button class="p" onclick="openNew()">${ic('plus')}Create your first bot</button></div>`;
+  }catch(e){toast(e.message)}
+}
+async function sys(){try{const s=await api('/api/system');
+  $('sCpu').textContent=s.load;
+  const mp=s.mem_total?Math.round(s.mem_used/s.mem_total*100):0, dp=s.disk_total?Math.round(s.disk_used/s.disk_total*100):0;
+  $('sMem').innerHTML=`${s.mem_used}<small> / ${s.mem_total} MB</small>`;$('mMem').style.width=mp+'%';$('mMem').classList.toggle('hot',mp>85);
+  $('sDisk').innerHTML=`${s.disk_used}<small> / ${s.disk_total} GB</small>`;$('mDisk').style.width=dp+'%';$('mDisk').classList.toggle('hot',dp>85)}catch(e){}}
+
+/* create */
+function openNew(){['nReq','nFile'].forEach(resetDrop);$('nReqText').value='';$('nName').value='';$('nToken').value='';$('nCode').value='';$('nEnv').value=DEFAULT_ENV;newDlg.showModal();$('nName').focus()}
+async function createBot(){
+  const btn=$('nBtn');btn.disabled=true;btn.textContent='Creating…';
+  try{
+    const fd=new FormData();fd.append('name',$('nName').value);fd.append('token',$('nToken').value);fd.append('env',$('nEnv').value);
+    const rf=$('nReq').files[0];if(rf)fd.append('reqfile',rf);else if($('nReqText').value.trim())fd.append('requirements',$('nReqText').value);
+    const f=$('nFile').files[0];
+    if(f)fd.append('file',f);else if($('nCode').value.trim())fd.append('code',$('nCode').value);
+    const r=await apiForm('/api/bots',fd);newDlg.close();toast(r.message);load();
+  }catch(e){toast(e.message)}
+  btn.disabled=false;btn.textContent='Create & start';
+}
+async function act(id,a){try{const r=await api(`/api/bots/${id}/${a}`,'POST');toast(r.message);setTimeout(load,400)}catch(e){toast(e.message)}}
+function del(id,n){$('cfP').textContent=`"${n}" and its files will be permanently removed.`;
+  $('cfDlg').returnValue='';$('cfDlg').onclose=async()=>{if($('cfDlg').returnValue!=='yes')return;
+    try{await api('/api/bots/'+id,'DELETE');toast('Bot deleted');load()}catch(e){toast(e.message)}};$('cfDlg').showModal()}
+
+/* settings */
+async function editCode(id,n){cur=id;$('cTitle').textContent=n+' — Settings';['cReq','cFile'].forEach(resetDrop);$('cToken').value='';
+  document.querySelector('#cTabs .tab').click();
+  try{const c=await api(`/api/bots/${id}/config`);
+    $('cInfo').textContent=(c.size/1024).toFixed(1)+' KB · port '+(c.port||'–')+' · '+(c.own_env?'private Python environment':'shared Python environment');
+    loadedReq=c.requirements||'';$('cReqText').value=loadedReq;
+    codeLoaded = c.code !== undefined;
+    $('cCodeBox').style.display = codeLoaded ? 'block' : 'none';
+    if(codeLoaded) $('cCode').value=c.code; else $('cInfo').textContent += ' · file too large for the editor — upload a new file to replace it';
+    $('cEnv').value=c.env||'';codeDlg.showModal()}catch(e){toast(e.message)}}
+async function saveCfg(restart){
+  try{const fd=new FormData();fd.append('env',$('cEnv').value);
+    if($('cToken').value.trim())fd.append('token',$('cToken').value);
+    const f=$('cFile').files[0];
+    if(f)fd.append('file',f);else if(codeLoaded)fd.append('code',$('cCode').value);
+    const rf=$('cReq').files[0];if(rf)fd.append('reqfile',rf);else if($('cReqText').value.trim()&&$('cReqText').value!==loadedReq)fd.append('requirements',$('cReqText').value);
+    if(restart)fd.append('restart','1');
+    const r=await apiForm(`/api/bots/${cur}/config`,fd);
+    codeDlg.close();toast(r.message||'Saved');load()}catch(e){toast(e.message)}}
+
+/* logs */
+async function pullLogs(){try{const p=$('lPre'),atEnd=p.scrollTop+p.clientHeight>=p.scrollHeight-30;
+  p.textContent=(await api(`/api/bots/${cur}/logs`)).logs||'(No logs yet)';if(atEnd)p.scrollTop=p.scrollHeight}catch(e){}}
+function showLogs(id,n){cur=id;$('lTitle').textContent=n+' — Logs';logDlg.showModal();pullLogs().then(()=>$('lPre').scrollTop=1e9);
+  clearInterval(logTimer);logTimer=setInterval(pullLogs,2000)}
+$('logDlg').addEventListener('close',()=>clearInterval(logTimer));
+
+/* webhook check */
+async function checkWh(id,n){$('whSub').textContent=n;$('whBody').innerHTML='<p class="help">Asking Telegram…</p>';whDlg.showModal();
+  try{const w=await api(`/api/bots/${id}/webhook`);let h='';
+    if(w.url){h+=`<div class="note ${w.last_error?'bad':'ok'}">${w.last_error?'Webhook is set, but Telegram reports a problem.':'Webhook is active — Telegram is delivering updates to your bot.'}</div>`;}
+    else h+=`<div class="note warn">No webhook is set. The bot is in polling mode or not running. Make sure <code>USE_POLLING</code> is removed from its environment variables, then restart it.</div>`;
+    h+=`<div class="kv"><div>URL</div><div><code>${esc(w.url||'—')}</code></div><div>Pending updates</div><div>${w.pending}</div>${w.last_error?`<div>Last error</div><div><code>${esc(w.last_error)}</code></div>`:''}</div>`;
+    if(w.last_error)h+=`<p class="help">Common causes: the domain has no valid HTTPS certificate, the panel's nginx isn't forwarding to port 8000, or the bot isn't running.</p>`;
+    $('whBody').innerHTML=h}catch(e){$('whBody').innerHTML=`<div class="note bad">${esc(e.message)}</div>`}}
+
+/* packages */
+let pipTimer=null;
+function showPip(st){const o=$('pOut'),b=$('pBtn');o.style.display=st.output?'block':'none';o.textContent=st.output;o.scrollTop=o.scrollHeight;
+  b.disabled=st.running;b.textContent=st.running?'Installing…':'Install'}
+async function pollPip(){try{const st=await api('/api/pip');showPip(st);
+  if(!st.running){clearInterval(pipTimer);pipTimer=null;if(st.ok===true)toast('Packages installed');if(st.ok===false)toast('Install failed — see output')}}catch(e){}}
+function startPoll(){if(!pipTimer)pipTimer=setInterval(pollPip,1500)}
+async function openPip(){pipDlg.showModal();try{const st=await api('/api/pip');showPip(st);if(st.running)startPoll()}catch(e){}}
+async function pip(){try{await api('/api/pip','POST',{packages:$('pPk').value});startPoll();pollPip()}catch(e){toast(e.message)}}
+$('pipDlg').addEventListener('close',()=>{clearInterval(pipTimer);pipTimer=null});
+
+load();sys();setInterval(load,5000);setInterval(sys,15000);
+</script></body></html>
